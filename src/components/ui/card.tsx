@@ -1,92 +1,109 @@
-import * as React from "react"
+import { forwardRef } from 'react';
 
-import { cn } from "@/lib/utils"
+interface CardProps {
+  className?: string;
+  children: React.ReactNode;
+}
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+export const Card = forwardRef<HTMLDivElement, CardProps>(
+  ({ className = '', children, ...props }, ref) => (
     <div
-      data-slot="card"
-      className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
-        className
-      )}
+      ref={ref}
+      className={`card ${className}`}
       {...props}
-    />
+    >
+      {children}
+    </div>
   )
+);
+Card.displayName = 'Card';
+
+interface CardHeaderProps {
+  className?: string;
+  children: React.ReactNode;
 }
 
-function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
+  ({ className = '', children, ...props }, ref) => (
     <div
-      data-slot="card-header"
-      className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
-        className
-      )}
+      ref={ref}
+      className={`card-header ${className}`}
       {...props}
-    />
+    >
+      {children}
+    </div>
   )
+);
+CardHeader.displayName = 'CardHeader';
+
+interface CardTitleProps {
+  className?: string;
+  children: React.ReactNode;
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+export const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
+  ({ className = '', children, ...props }, ref) => (
+    <h3
+      ref={ref}
+      className={`card-title h5 mb-0 ${className}`}
+      {...props}
+    >
+      {children}
+    </h3>
+  )
+);
+CardTitle.displayName = 'CardTitle';
+
+interface CardDescriptionProps {
+  className?: string;
+  children: React.ReactNode;
+}
+
+export const CardDescription = forwardRef<HTMLParagraphElement, CardDescriptionProps>(
+  ({ className = '', children, ...props }, ref) => (
+    <p
+      ref={ref}
+      className={`card-text text-muted small ${className}`}
+      {...props}
+    >
+      {children}
+    </p>
+  )
+);
+CardDescription.displayName = 'CardDescription';
+
+interface CardContentProps {
+  className?: string;
+  children: React.ReactNode;
+}
+
+export const CardContent = forwardRef<HTMLDivElement, CardContentProps>(
+  ({ className = '', children, ...props }, ref) => (
     <div
-      data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      ref={ref}
+      className={`card-body ${className}`}
       {...props}
-    />
+    >
+      {children}
+    </div>
   )
+);
+CardContent.displayName = 'CardContent';
+
+interface CardFooterProps {
+  className?: string;
+  children: React.ReactNode;
 }
 
-function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+export const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
+  ({ className = '', children, ...props }, ref) => (
     <div
-      data-slot="card-description"
-      className={cn("text-muted-foreground text-sm", className)}
+      ref={ref}
+      className={`card-footer ${className}`}
       {...props}
-    />
+    >
+      {children}
+    </div>
   )
-}
-
-function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn("px-6", className)}
-      {...props}
-    />
-  )
-}
-
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
-      {...props}
-    />
-  )
-}
-
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
-}
+);
+CardFooter.displayName = 'CardFooter';

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import { ReactQueryProvider } from "@/lib/react-query";
-import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ErrorBoundary } from "@/components/common/ErrorBoundary";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap-icons/font/bootstrap-icons.css";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,39 +33,32 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ErrorBoundary>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <ReactQueryProvider>
-              {children}
-              <Toaster 
-                position="top-right"
-                toastOptions={{
-                  duration: 4000,
-                  style: {
-                    background: 'hsl(var(--card))',
-                    color: 'hsl(var(--card-foreground))',
-                    border: '1px solid hsl(var(--border))',
+          <ReactQueryProvider>
+            {children}
+            <Toaster
+              position="top-right"
+              toastOptions={{
+                duration: 4000,
+                style: {
+                  background: '#fff',
+                  color: '#333',
+                  border: '1px solid #ddd',
+                },
+                success: {
+                  iconTheme: {
+                    primary: '#198754',
+                    secondary: '#fff',
                   },
-                  success: {
-                    iconTheme: {
-                      primary: 'hsl(var(--primary))',
-                      secondary: 'hsl(var(--primary-foreground))',
-                    },
+                },
+                error: {
+                  iconTheme: {
+                    primary: '#dc3545',
+                    secondary: '#fff',
                   },
-                  error: {
-                    iconTheme: {
-                      primary: 'hsl(var(--destructive))',
-                      secondary: 'hsl(var(--destructive-foreground))',
-                    },
-                  },
-                }}
-              />
-            </ReactQueryProvider>
-          </ThemeProvider>
+                },
+              }}
+            />
+          </ReactQueryProvider>
         </ErrorBoundary>
       </body>
     </html>

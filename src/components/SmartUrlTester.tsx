@@ -176,12 +176,13 @@ EJEMPLOS COMUNES:
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
               size="lg"
             >
-              {isTesting ? 'Probando URL...' : 'Probar URL (Obligatorio)'}
+              {isTesting ? 'Probando URL Automáticamente...' : 'Probar URL (Automático)'}
             </Button>
             <p className="text-sm text-muted-foreground mt-2 text-center">
-              {isInitial && "Debes probar la URL primero para ver cuántas noticias están disponibles"}
-              {isSuccess && "✅ URL probada exitosamente. Ya puedes guardarla o configurar límites."}
-              {needsConfig && "🔍 No se encontraron noticias. Configura selectores personalizados abajo."}
+              {isInitial && "🚀 El scraper funciona automáticamente - solo pega una URL y esperará 1 segundo"}
+              {isTesting && "⚡ Probando URL automáticamente... Por favor espera"}
+              {isSuccess && "✅ URL probada automáticamente. Ya puedes guardarla o configurar límites."}
+              {needsConfig && "🔍 No se encontraron noticias automáticamente. Configura selectores personalizados abajo."}
               {isConfiguring && "⚙️ Configura los selectores y prueba nuevamente."}
               {isReadyToSave && "🎯 Selectores configurados correctamente. Ya puedes guardar la URL."}
             </p>

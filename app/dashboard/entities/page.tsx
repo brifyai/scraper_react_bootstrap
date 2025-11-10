@@ -1,211 +1,233 @@
 'use client';
 
 import { useState } from 'react';
+import { useAuthStore } from '@/stores/auth.store';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Plus, Search, Filter, Loader2 } from 'lucide-react';
-import { useEntities, useDeleteEntity, useToggleEntity, useCreateEntity } from '@/hooks/useEntities';
-import EntityCard from '@/components/entities/EntityCard';
-import EntityForm from '@/components/entities/EntityForm';
-import type { CreateEntityInput, EntityType } from '@/types/entities';
+import { 
+  Search, 
+  Plus, 
+  Building, 
+  Users, 
+  Calendar,
+  MapPin,
+  Phone,
+  Globe,
+  Edit,
+  Trash2
+} from 'lucide-react';
+import Link from 'next/link';
 
 export default function EntitiesPage() {
-  const [filter, setFilter] = useState<'all' | 'active' | 'inactive'>('active');
-  const [typeFilter, setTypeFilter] = useState<EntityType | 'ALL'>('ALL');
+  const { user } = useAuthStore();
   const [searchQuery, setSearchQuery] = useState('');
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [entities] = useState([
+    {
+      id: 1,
+      name: 'Empresa Ejemplo S.A.',
+      type: 'empresa',
+      sector: 'Tecnología',
+      location: 'Santiago, Chile',
+      website: 'https://ejemplo.com',
+      phone: '+56 2 2345 6789',
+      lastMention: '2024-03-15',
+      mentions: 25
+    },
+    {
+      id: 2,
+      name: 'Organización Ambiental',
+      type: 'ong',
+      sector: 'Medio Ambiente',
+      location: 'Valparaíso, Chile',
+      website: 'https://ongambiental.cl',
+      phone: '+56 32 2345 678',
+      lastMention: '2024-03-12',
+      mentions: 18
+    }
+  ]);
 
-  const { entities, isLoading, error } = useEntities({
-    is_active: filter === 'all' ? undefined : filter === 'active',
-    type: typeFilter === 'ALL' ? undefined : typeFilter,
-    search: searchQuery || undefined
-  });
+  const filteredEntities = entities.filter(entity =>
+    entity.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    entity.sector.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
-  const { deleteEntity, isLoading: isDeleting } = useDeleteEntity();
-  const { toggleEntity, isLoading: isToggling } = useToggleEntity();
-  const { createEntity, isLoading: isCreating } = useCreateEntity();
-
-  const handleCreate = async (data: CreateEntityInput) => {
-    console.log('📝 Datos del formulario recibidos:', data);
-    
-    const entityData = {
-      name: data.name,
-      aliases: data.aliases || [],
-      type: data.type,
-      description: data.description,
-      case_sensitive: data.case_sensitive,
-      exact_match: data.exact_match,
-      alert_enabled: data.alert_enabled,
-      alert_threshold: data.alert_threshold,
-      // Campos V2
-      analysis_context: data.analysis_context || 'politica_chile',
-      positive_phrases: data.positive_phrases || [],
-      negative_phrases: data.negative_phrases || []
-    };
-    
-    console.log('🚀 Datos que se envían a la API:', entityData);
-    
-    await createEntity(entityData);
-    setIsCreateModalOpen(false);
-  };
-
-  const handleDelete = (id: number) => {
-    if (confirm('¿Estás seguro de eliminar esta entidad?')) {
-      deleteEntity(id.toString());
+  const getEntityIcon = (type: string) => {
+    switch (type) {
+      case 'empresa':
+        return <Building className="h-5 w-5" />;
+      case 'ong':
+        return <Users className="h-5 w-5" />;
+      default:
+        return <Building className="h-5 w-5" />;
     }
   };
 
-  const handleToggle = (id: number) => {
-    toggleEntity(id.toString());
+  const getEntityColor = (type: string) => {
+    switch (type) {
+      case 'empresa':
+        return 'bg-blue-100 text-blue-800';
+      case 'ong':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
   };
 
-  const filteredEntities = entities || [];
-
   return (
-    <div className="container mx-auto px-4 py-8 max-w-7xl">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Entidades</h1>
-          <p className="text-muted-foreground mt-2">
-            Monitorea personas, organizaciones y conceptos en tus noticias
-          </p>
-        </div>
-        <Button onClick={() => setIsCreateModalOpen(true)} size="lg">
-          <Plus className="w-4 h-4 mr-2" />
-          Nueva Entidad
-        </Button>
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Entidades</h1>
+        <p className="text-muted-foreground">
+          Gestiona y monitorea entidades mencionadas en las noticias
+        </p>
       </div>
 
-      {/* Filtros y Búsqueda */}
-      <div className="bg-card rounded-lg border p-4 mb-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Search className="w-5 h-5 text-muted-foreground" />
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Entidades</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{entities.length}</div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Empresas</CardTitle>
+            <Building className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {entities.filter(e => e.type === 'empresa').length}
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Organizaciones</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {entities.filter(e => e.type === 'ong').length}
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Menciones</CardTitle>
+            <Globe className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {entities.reduce((sum, e) => sum + e.mentions, 0)}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search and Actions */}
+      <div className="flex justify-between items-center">
+        <div className="relative w-64">
+          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar entidades..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="max-w-sm"
+            className="pl-10"
           />
         </div>
-
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Filter className="w-5 h-5 text-muted-foreground" />
-            <span className="text-sm font-medium">Filtros:</span>
-          </div>
-
-          {/* Estado */}
-          <div className="flex gap-2">
-            <Button
-              variant={filter === 'all' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setFilter('all')}
-            >
-              Todas
-            </Button>
-            <Button
-              variant={filter === 'active' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setFilter('active')}
-            >
-              Activas
-            </Button>
-            <Button
-              variant={filter === 'inactive' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setFilter('inactive')}
-            >
-              Inactivas
-            </Button>
-          </div>
-
-          {/* Tipo */}
-          <Select value={typeFilter} onValueChange={(value) => setTypeFilter(value as EntityType | 'ALL')}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Tipo" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Todos los tipos</SelectItem>
-              <SelectItem value="PERSON">👤 Personas</SelectItem>
-              <SelectItem value="ORGANIZATION">🏢 Organizaciones</SelectItem>
-              <SelectItem value="LOCATION">📍 Lugares</SelectItem>
-              <SelectItem value="CONCEPT">💡 Conceptos</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <Button className="gap-2">
+          <Plus className="h-4 w-4" />
+          Nueva Entidad
+        </Button>
       </div>
 
-      {/* Loading State */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      )}
+      {/* Entities List */}
+      <div className="grid gap-4">
+        {filteredEntities.map((entity) => (
+          <Card key={entity.id} className="hover:shadow-md transition-shadow">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-muted">
+                    {getEntityIcon(entity.type)}
+                  </div>
+                  <div>
+                    <CardTitle className="text-lg">{entity.name}</CardTitle>
+                    <CardDescription>{entity.sector}</CardDescription>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge className={getEntityColor(entity.type)}>
+                    {entity.type}
+                  </Badge>
+                  <Badge variant="outline">
+                    {entity.mentions} menciones
+                  </Badge>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  {entity.location}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4" />
+                  {entity.phone}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Globe className="h-4 w-4" />
+                  {entity.website}
+                </div>
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  Última: {entity.lastMention}
+                </div>
+              </div>
+              <div className="flex gap-2 mt-4">
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Edit className="h-4 w-4" />
+                  Editar
+                </Button>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Trash2 className="h-4 w-4" />
+                  Eliminar
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
 
-      {/* Error State */}
-      {error && (
-        <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-6 text-center">
-          <p className="text-destructive">Error al cargar entidades</p>
-        </div>
+      {filteredEntities.length === 0 && (
+        <Card>
+          <CardContent className="text-center py-8">
+            <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h3 className="text-lg font-semibold mb-2">No se encontraron entidades</h3>
+            <p className="text-muted-foreground mb-4">
+              {searchQuery 
+                ? 'Intenta con otros términos de búsqueda'
+                : 'Comienza agregando tu primera entidad'
+              }
+            </p>
+            <Button>
+              <Plus className="h-4 w-4 mr-2" />
+              Agregar Entidad
+            </Button>
+          </CardContent>
+        </Card>
       )}
-
-      {/* Empty State */}
-      {!isLoading && !error && filteredEntities.length === 0 && (
-        <div className="bg-muted/50 border border-dashed rounded-lg p-12 text-center">
-          <p className="text-muted-foreground mb-4">
-            {searchQuery || typeFilter !== 'ALL' || filter !== 'active'
-              ? 'No se encontraron entidades con los filtros seleccionados'
-              : 'No tienes entidades creadas'}
-          </p>
-          <Button onClick={() => setIsCreateModalOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Crear Primera Entidad
-          </Button>
-        </div>
-      )}
-
-      {/* Lista de Entidades */}
-      {!isLoading && !error && filteredEntities.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredEntities.map((entity) => (
-            <EntityCard
-              key={entity.id}
-              entity={entity}
-              onDelete={() => handleDelete(entity.id)}
-              onToggle={() => handleToggle(entity.id)}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Modal de Creación */}
-      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Crear Nueva Entidad</DialogTitle>
-          </DialogHeader>
-          <EntityForm
-            onSubmit={handleCreate}
-            onCancel={() => setIsCreateModalOpen(false)}
-            isLoading={isCreating}
-            mode="create"
-          />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

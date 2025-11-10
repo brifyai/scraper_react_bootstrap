@@ -1,19 +1,32 @@
-import * as React from "react"
+import { forwardRef } from 'react';
+import { Form } from 'react-bootstrap';
 
-import { cn } from "@/lib/utils"
+interface TextareaProps extends React.ComponentProps<typeof Form.Control> {
+  className?: string;
+  id?: string;
+  placeholder?: string;
+  value?: string;
+  onChange?: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  required?: boolean;
+  disabled?: boolean;
+  rows?: number;
+}
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
-  return (
-    <textarea
-      data-slot="textarea"
-      className={cn(
-        "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input flex min-h-[60px] w-full rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-        "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-        className
-      )}
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
+  ({ className = '', id, placeholder, value, onChange, required, disabled, rows = 3, ...props }, ref) => (
+    <Form.Control
+      ref={ref}
+      as="textarea"
+      id={id}
+      placeholder={placeholder}
+      value={value}
+      onChange={onChange}
+      required={required}
+      disabled={disabled}
+      rows={rows}
+      className={className}
       {...props}
     />
   )
-}
-
-export { Textarea }
+);
+Textarea.displayName = 'Textarea';

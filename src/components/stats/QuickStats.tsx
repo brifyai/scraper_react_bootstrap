@@ -56,9 +56,22 @@ export default function QuickStats() {
     );
   }
 
-  // Sin datos
+  // Siempre mostrar las estadísticas, incluso si son 0
   if (!data) {
-    return null;
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {statsConfig.map((config) => (
+          <StatCard
+            key={config.key}
+            icon={config.icon}
+            value={0}
+            label={config.label}
+            color={config.color}
+            bgColor={config.bgColor}
+          />
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -67,7 +80,7 @@ export default function QuickStats() {
         <StatCard
           key={config.key}
           icon={config.icon}
-          value={data[config.key]}
+          value={data[config.key] || 0}
           label={config.label}
           color={config.color}
           bgColor={config.bgColor}

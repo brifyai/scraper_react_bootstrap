@@ -11,8 +11,8 @@ if (!process.env.SUPABASE_URL && process.env.DEMO_MODE !== 'true') {
   }
 }
 
-if (!process.env.SUPABASE_ANON_KEY && process.env.DEMO_MODE !== 'true') {
-  console.error('❌ FATAL: SUPABASE_ANON_KEY no está configurado');
+if (!process.env.SUPABASE_KEY && process.env.DEMO_MODE !== 'true') {
+  console.error('❌ FATAL: SUPABASE_KEY no está configurado');
   if (process.env.NODE_ENV === 'production') {
     process.exit(1);
   } else {
@@ -52,7 +52,7 @@ if (process.env.DEMO_MODE === 'true') {
   // Crear cliente de Supabase
   supabase = createClient(
     process.env.SUPABASE_URL,
-    process.env.SUPABASE_ANON_KEY,
+    process.env.SUPABASE_KEY,
     {
       auth: {
         persistSession: false

@@ -1,24 +1,23 @@
-"use client"
+import { forwardRef } from 'react';
+import { Form } from 'react-bootstrap';
 
-import * as React from "react"
-import * as LabelPrimitive from "@radix-ui/react-label"
-
-import { cn } from "@/lib/utils"
-
-function Label({
-  className,
-  ...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
-  return (
-    <LabelPrimitive.Root
-      data-slot="label"
-      className={cn(
-        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
-        className
-      )}
-      {...props}
-    />
-  )
+interface LabelProps {
+  className?: string;
+  htmlFor?: string;
+  children: React.ReactNode;
+  [key: string]: any;
 }
 
-export { Label }
+export const Label = forwardRef<HTMLLabelElement, LabelProps>(
+  ({ className = '', htmlFor, children, ...props }, ref) => (
+    <Form.Label
+      ref={ref}
+      htmlFor={htmlFor}
+      className={className}
+      {...props}
+    >
+      {children}
+    </Form.Label>
+  )
+);
+Label.displayName = 'Label';

@@ -26,7 +26,8 @@ import { articleService } from '@/services/article.service';
 import { queueService } from '@/services/queue.service';
 import toast from 'react-hot-toast';
 import { HighlightsSection } from '@/components/highlights/HighlightsSection';
-import QuickStats from '@/components/stats/QuickStats';
+import SimpleQuickStats from './SimpleQuickStats';
+// import QuickStats from '@/components/stats/QuickStats';
 
 
 interface RecentActivity {
@@ -53,13 +54,21 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    loadDashboardStats();
-  }, []);
+    // Solo cargar datos si hay un usuario autenticado
+    if (user) {
+      loadDashboardStats();
+    } else {
+      // Usuario no autenticado - mostrar mensaje claro
+      setIsLoading(false);
+    }
+  }, [user]);
 
   const loadDashboardStats = async () => {
+    if (!user) return; // Safety check
+    
     setIsLoading(true);
     try {
-      console.log('Cargando estadísticas del dashboard...');
+      console.log('Cargando estadísticas del dashboard para usuario:', user.name);
       
       let urlsCount = 0;
       let articlesCount = 0;
@@ -316,16 +325,11 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* Estadísticas Rápidas - Solo para Admin */}
-      {isAdmin && (
-        <>
-          <Separator className="my-8" />
-          <div className="space-y-4">
-            <h3 className="text-2xl font-bold tracking-tight">Estadísticas Rápidas</h3>
-            <QuickStats />
-          </div>
-        </>
-      )}
+      {/* Estadísticas Rápidas - Para todos los usuarios */}
+      <Separator className="my-8" />
+      <div className="space-y-4">
+        <SimpleQuickStats />
+      </div>
 
       {/* Noticias Destacadas - Solo para usuarios regulares */}
       {!isAdmin && (
