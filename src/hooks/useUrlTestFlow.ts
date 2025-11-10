@@ -120,83 +120,92 @@ export const useUrlTestFlow = () => {
           setState(prev => ({ ...prev, step: 'testing', isTesting: true }));
           
           // Mostrar toast de carga
-          const loadingToast = toast.loading('🔍 Probando URL automáticamente...', { id: 'auto-test' });
+          toast.loading('🔍 Probando URL automáticamente...', { id: 'auto-test' });
           
-          // Simular auto-test con resultados realistas (no depende del backend)
-          setTimeout(() => {
-            // Generar resultados simulados basados en el tipo de URL
-            const domain = new URL(url).hostname.toLowerCase();
-            const isNewsSite = domain.includes('noticias') ||
-                             domain.includes('latercera') ||
-                             domain.includes('emol') ||
-                             domain.includes('cooperativa') ||
-                             domain.includes('biobio') ||
-                             domain.includes('t13') ||
-                             domain.includes('chv') ||
-                             domain.includes('cnn') ||
-                             domain.includes('bbc') ||
-                             domain.includes('reuters') ||
-                             domain.includes('elpais');
-            
-            let testResult: TestResult;
-            let showAdvanced = false;
-            
-            if (isNewsSite) {
-              // Simular éxito para sitios de noticias conocidos
-              const newsCount = Math.floor(Math.random() * 15) + 5; // 5-20 noticias
-              testResult = {
-                available_news_count: newsCount,
-                news_preview: [
-                  { titulo: 'Título de noticia de ejemplo 1', descripcion: 'Breve descripción de la noticia...' },
-                  { titulo: 'Título de noticia de ejemplo 2', descripcion: 'Breve descripción de la noticia...' },
-                  { titulo: 'Título de noticia de ejemplo 3', descripcion: 'Breve descripción de la noticia...' }
-                ],
-                success: true,
-                results: [],
-                total: newsCount,
-                used_custom_selectors: false,
-                scraping_method: 'auto_detected'
+          // Auto-test REAL con el backend (sin simulación)
+          setTimeout(async () => {
+            try {
+              console.log('🔍 Intentando scraping REAL con backend...');
+              
+              // Usar el servicio real de scraping
+              const result = await scrapingService.testListing({ url });
+              
+              console.log('✅ Resultado REAL del backend:', result);
+              
+              const testResult: TestResult = {
+                available_news_count: result.available_news_count || 0,
+                news_preview: result.news_preview || [],
+                success: result.success,
+                results: result.results,
+                total: result.total,
+                error: result.error,
+                used_custom_selectors: result.used_custom_selectors,
+                scraping_method: result.scraping_method
               };
-              showAdvanced = false;
-            } else {
-              // Simular necesidad de configuración para otros sitios
-              testResult = {
-                available_news_count: 0,
-                news_preview: [],
-                success: false,
-                results: [],
-                total: 0,
-                used_custom_selectors: false,
-                scraping_method: undefined,
-                error: 'No se detectaron noticias automáticamente'
-              };
-              showAdvanced = true;
+              
+              // Actualizar estado final
+              setState(prev => ({
+                ...prev,
+                testResult,
+                isTesting: false,
+                step: testResult.available_news_count > 0 ? 'success' : 'needs_config',
+                showAdvanced: testResult.available_news_count === 0
+              }));
+              
+              // Mostrar resultado final
+              toast.dismiss('auto-test');
+              if (testResult.available_news_count > 0) {
+                toast.success(`✅ ${testResult.available_news_count} noticias encontradas. ¡Scraping real funcionando!`);
+              } else {
+                toast('🔍 Scraping exitoso pero no se encontraron noticias. Configura selectores personalizados.', {
+                  icon: '⚙️',
+                  style: {
+                    background: '#fef3c7',
+                    color: '#92400e',
+                  },
+                  duration: 6000
+                });
+              }
+              
+            } catch (error) {
+              console.error('❌ Error en auto-test real:', error);
+              
+              // Verificar si es error de autenticación
+              if (error instanceof Error && (
+                error.message.includes('Token inválido') ||
+                error.message.includes('no autorizado') ||
+                error.message.includes('401')
+              )) {
+                setState(prev => ({
+                  ...prev,
+                  isTesting: false,
+                  step: 'needs_config',
+                  showAdvanced: true
+                }));
+                
+                toast.dismiss('auto-test');
+                toast('🔐 Necesitas estar autenticado para usar el auto-test. Configura selectores manualmente o inicia sesión.', {
+                  icon: '🔐',
+                  style: {
+                    background: '#fee2e2',
+                    color: '#991b1b',
+                  },
+                  duration: 8000
+                });
+              } else {
+                // Error de conexión o red
+                setState(prev => ({
+                  ...prev,
+                  isTesting: false,
+                  step: 'needs_config',
+                  showAdvanced: true
+                }));
+                
+                toast.dismiss('auto-test');
+                toast.error('Error de conexión. Configura selectores manualmente o verifica la conexión.');
+              }
             }
-            
-            // Actualizar estado final
-            setState(prev => ({
-              ...prev,
-              testResult,
-              isTesting: false,
-              step: isNewsSite ? 'success' : 'needs_config',
-              showAdvanced
-            }));
-            
-            // Mostrar resultado final
-            toast.dismiss(loadingToast);
-            if (isNewsSite) {
-              toast.success(`✅ ${testResult.available_news_count} noticias encontradas automáticamente. ¡El scraper está funcionando!`);
-            } else {
-              toast('🔍 URL válida detectada, pero es un sitio personalizado. Configura selectores personalizados para mejores resultados.', {
-                icon: '⚙️',
-                style: {
-                  background: '#e0f2fe',
-                  color: '#0c4a6e',
-                },
-                duration: 6000
-              });
-            }
-          }, 2000); // Simular 2 segundos de procesamiento
+          }, 2000); // Esperar 2 segundos para realismo
         }
       }, 1000); // Delay de 1 segundo para mejor UX
     }
